@@ -146,6 +146,131 @@ Then open **`http://127.0.0.1:8888`** in your browser (desktop or mobile) for th
 
 ---
 
+## Custom APIs, Local Llama (Ollama) & Third-Party Providers
+
+XITI works with **any** AI backend — local Llama models (Ollama, LM Studio, `llama.cpp`, vLLM), official cloud APIs (Google Gemini, OpenAI, OpenRouter, Groq, DeepSeek), or **your own custom API server**.
+
+### 1. Where to Edit Config (API URL, Key, Model)
+
+Run `xiti --init-config` once to generate the config file, then edit it:
+- **Windows:** `%USERPROFILE%\.xiti\config.json` (e.g. `C:\Users\<your-name>\.xiti\config.json`)
+- **macOS / Linux / iOS:** `~/.xiti/config.json`
+- **Per-project override (optional):** `./xiti.json` in your project folder
+
+Key fields inside `providers.<name>`:
+- `"type"`: `"openai_compat"` (standard `/v1/chat/completions`), `"gemini"` (`/v1beta/models/...`), or `"ollama"` (native `/api/chat`)
+- `"base_url"`: Base API URL (e.g. `http://127.0.0.1:11434/v1` or `http://127.0.0.1:9000/v1`)
+- `"model"`: Model ID (e.g. `llama3.2`, `qwen2.5-coder:7b`, `gemini-2.5-flash`, `gpt-4o-mini`)
+- `"api_key"` or `"api_key_env"`: Put your key directly in `"api_key"` or point `"api_key_env"` to an environment variable name
+- `"tool_mode"`: `"prompt"` (gives **every** model — even local Llama or custom APIs without native tool calling — full XITI file/terminal/SSH/Office/Git power) or `"native"` (uses official OpenAI/Gemini tool-call schemas)
+
+### 2. Run XITI with Local Llama / Ollama (Built-in `ollama` Provider)
+
+1. Install & start [Ollama](https://ollama.com) and pull a coding or Llama model:
+   ```bash
+   ollama pull llama3.2
+   # or for stronger coding:
+   ollama pull qwen2.5-coder:7b
+   ```
+2. Run XITI using the built-in `ollama` provider:
+   ```bash
+   xiti --provider ollama --models
+   xiti --provider ollama --model llama3.2 --full
+   ```
+   Or set `"active_provider": "ollama"` in `~/.xiti/config.json` (and optionally `"type": "ollama"` with `"base_url": "http://127.0.0.1:11434"` to use Ollama's native `/api/chat` and `/api/tags` endpoints).
+
+### 3. Add Third-Party or Custom Self-Built APIs
+
+Add any provider block under `"providers"` in `~/.xiti/config.json`:
+
+```json
+{
+  "active_provider": "my_custom_api",
+  "providers": {
+    "gateway": {
+      "type": "openai_compat",
+      "base_url": "http://127.0.0.1:8888/v1",
+      "model": "gemini-3.6-flash",
+      "api_key_env": "GATEWAY_API_KEY",
+      "tool_mode": "prompt"
+    },
+    "ollama": {
+      "type": "openai_compat",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "llama3.2",
+      "api_key": "ollama",
+      "tool_mode": "prompt"
+    },
+    "lmstudio": {
+      "type": "openai_compat",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "local-model",
+      "api_key": "lm-studio",
+      "tool_mode": "prompt"
+    },
+    "openrouter": {
+      "type": "openai_compat",
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "anthropic/claude-3.5-sonnet",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "tool_mode": "native"
+    },
+    "my_custom_api": {
+      "type": "openai_compat",
+      "base_url": "http://127.0.0.1:9000/v1",
+      "model": "my-agent-model",
+      "api_key": "my-secret-token",
+      "tool_mode": "prompt"
+    }
+  }
+}
+```
+
+Switch providers anytime without editing files:
+```bash
+xiti --provider ollama --full
+# or inside XITI chat:
+/provider my_custom_api
+/models
+```
+
+### 4. Build Your Own Custom API Server (Minimal Contract)
+
+If you want to build your own AI backend (in Python, Node.js, Go, etc.) and give it full XITI agent powers, implement just **two endpoints**:
+
+1. **`POST /v1/chat/completions`**
+   * **Request JSON sent by XITI:**
+     ```json
+     {
+       "model": "my-agent-model",
+       "messages": [
+         {"role": "system", "content": "...XITI prompt + workspace + <xiti_tool> spec..."},
+         {"role": "user", "content": "create hello.py and run it"}
+       ]
+     }
+     ```
+   * **Response JSON expected by XITI:**
+     ```json
+     {
+       "choices": [
+         {
+           "message": {
+             "role": "assistant",
+             "content": "<xiti_tool>\n{\"name\": \"write_file\", \"args\": {\"path\": \"hello.py\", \"content\": \"print('hi')\"}}\n</xiti_tool>"
+           }
+         }
+       ]
+     }
+     ```
+2. **`GET /v1/models`** *(optional, used by `xiti --models`)*:
+   ```json
+   {"data": [{"id": "my-agent-model", "description": "My Custom AI"}]}
+   ```
+
+With `"tool_mode": "prompt"`, your custom API only needs to return plain text in `choices[0].message.content` — XITI handles all tool parsing, approvals, file edits, terminal/SSH execution, Git snapshots, and `[Verified Summary]` automatically!
+
+---
+
 ## Support & Contribute to Hypriv Technology
 
 If **XITI** helps your daily coding, server ops, or automation workflow, consider contributing any amount to support ongoing development, new features, and keeping Hypriv Technology projects live and open:

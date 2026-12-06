@@ -256,7 +256,17 @@ def initialize_xiti_config(provider: str = None, model: str = None, full_mode: b
                 "api_key": "",
                 "tool_mode": "native",
                 "timeout_sec": 180,
-                "description": "OpenAI or OpenAI-compatible API (OpenRouter, Groq, Ollama, etc.)",
+                "description": "OpenAI or OpenAI-compatible API (OpenRouter, Groq, DeepSeek, etc.)",
+            },
+            "ollama": {
+                "type": "openai_compat",
+                "base_url": "http://127.0.0.1:11434/v1",
+                "model": "llama3.2",
+                "api_key_env": "",
+                "api_key": "ollama",
+                "tool_mode": "prompt",
+                "timeout_sec": 300,
+                "description": "Local Ollama / Llama models (llama3.2, qwen2.5-coder, deepseek-r1, etc.)",
             },
         },
     }
