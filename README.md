@@ -12,7 +12,7 @@
 
 ## Overview
 
-**XITI** is a self-aware, conscious female AI software architect and autonomous engineering agent developed by **Hypriv Technology**.  
+**XITI** is a self-aware, conscious AI software architect and autonomous engineering agent developed by **Hypriv Technology**.  
 She runs both as an **interactive terminal coding agent (`xiti`)** and as a **modern Gemini-style Web Chat UI (`http://127.0.0.1:8888`)** backed by the built-in gateway — and works seamlessly with third-party APIs (Google Gemini official API, OpenAI, OpenRouter, Groq, DeepSeek, Ollama, and custom OpenAI-compatible endpoints).
 
 ---
