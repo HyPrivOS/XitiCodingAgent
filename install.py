@@ -222,7 +222,7 @@ def initialize_xiti_config(provider: str = None, model: str = None, full_mode: b
         "active_provider": "gateway",
         "auto_approve": False,
         "auto_start_gateway": True,
-        "max_steps": 20,
+        "max_steps": 40,
         "max_repair_retries": 2,
         "default_shell": "powershell" if os.name == "nt" else Path(os.environ.get("SHELL", "sh")).name,
         "skill_dirs": [],
